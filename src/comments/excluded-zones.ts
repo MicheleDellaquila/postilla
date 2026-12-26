@@ -11,7 +11,8 @@ export interface ExcludedZone extends TextRange {
 
 const PROPERTIES = /^---[ \t]*\n(?:[\s\S]*?\n)?(?:---|\.\.\.)[ \t]*(?=\n|$)/g;
 const EMBED = /!\[\[[^\]\n]*\]\]|!\[[^\]\n]*\]\([^)\n]*\)/g;
-const TABLE_DELIMITER = /^[ \t>]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
+const OUTER_PIPES = /^[ \t>]*\|?|\|?[ \t]*$/g;
+const DELIMITER_CELL = /^[ \t]*:?-+:?[ \t]*$/;
 const LIST_ITEM = /^[ \t]*(?:[-+*]|\d{1,9}[.)])[ \t]/;
 const CODE_INDENT = /^(?: {4}| {0,3}\t)/;
 const HTML_BLOCK =
@@ -58,10 +59,14 @@ function indentedCode(lines: Line[]): TextRange[] {
 function tables(lines: Line[]): TextRange[] {
 	return lines.flatMap((line, index) => {
 		const header = lines[index - 1];
-		const isDelimiter = line.text.includes("|") && TABLE_DELIMITER.test(line.text);
-		if (!isDelimiter || !header?.text.includes("|")) return [];
+		if (!isTableDelimiter(line.text) || !header?.text.includes("|")) return [];
 		return [{ from: header.from, to: lastWhile(lines, index, isTableRow).to }];
 	});
+}
+
+function isTableDelimiter(line: string): boolean {
+	const cells = line.replace(OUTER_PIPES, "").split("|");
+	return line.includes("|") && cells.every((cell) => DELIMITER_CELL.test(cell));
 }
 
 function isTableRow(line: string): boolean {

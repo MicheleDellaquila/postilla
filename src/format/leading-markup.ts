@@ -29,7 +29,7 @@ export function textOffset(line: string): number {
 }
 
 /** Quotes and lists nest in any order, so they are peeled off one at a time. */
-function containersLength(line: string): number {
+export function containersLength(line: string): number {
 	let length = 0;
 	let next = lengthOf(CONTAINER, line);
 	while (next > 0) {

@@ -1,3 +1,4 @@
+import { containersLength } from "./leading-markup";
 import { linesOf, type Line } from "./lines";
 import { matchRanges } from "./ranges";
 import type { TextRange } from "./types";
@@ -21,8 +22,25 @@ interface BlockEnd {
 	closed: boolean;
 }
 
+interface Pair {
+	kind: BlockKind;
+	open: string;
+	close: string;
+}
+
+interface PairInNote extends Pair {
+	/** Where the last closing mark of the note is. */
+	lastClose: number;
+}
+
+const PAIRS: Pair[] = [
+	{ kind: "math", open: "$$", close: "$$" },
+	{ kind: "hidden", open: "%%", close: "%%" },
+	{ kind: "hidden", open: "<!--", close: "-->" },
+];
+const EMPTY_LINE: Line = { text: "", from: 0, to: 0 };
 const INLINE_CODE = /`+[^`\n]*`+/g;
-const FENCE = /^((?:[ \t]*(?:>|[-+*]|\d{1,9}[.)])[ \t]*)*)[ \t]*(`{3,}|~{3,})/;
+const FENCE = /^[ \t]*(`{3,}|~{3,})/;
 const QUOTE = /^[ \t]*>/;
 const QUOTE_MARKS = /^[ \t>]*/;
 
@@ -34,42 +52,30 @@ export function codeRanges(doc: string): TextRange[] {
 
 export function multilineBlocks(doc: string): Block[] {
 	const lines = linesOf(doc);
+	const pairs = PAIRS.map((pair) => ({ ...pair, lastClose: doc.lastIndexOf(pair.close) }));
 	const blocks: Block[] = [];
 	let index = 0;
 	while (index < lines.length) {
-		const block = blockAt(lines, index);
-		blocks.push(...block.found);
-		index = block.next;
+		const [opening] = openingOf(lines[index] ?? EMPTY_LINE, pairs);
+		const end = opening ? findEnd(lines, index, opening) : { next: index + 1, closed: true };
+		if (opening) blocks.push(toBlock(lines, index, { ...opening, ...end }));
+		index = end.next;
 	}
 	return blocks;
 }
 
-function blockAt(lines: Line[], start: number): { found: Block[]; next: number } {
-	const opening = openingOf(lines[start]?.text ?? "");
-	const [first] = opening;
-	const from = lines[start]?.from ?? 0;
-	if (!first) return { found: [], next: start + 1 };
-	const end = findEnd(lines, start, first);
-	// Math or a hidden comment left open is a typo: the rest of the note stays text.
-	if (!end.closed && first.kind !== "code") return { found: [], next: start + 1 };
-	const to = lines[end.next - 1]?.to ?? from;
-	return { found: [{ kind: first.kind, closed: end.closed, from, to }], next: end.next };
-}
-
-function openingOf(line: string): Opening[] {
-	const fence = FENCE.exec(line);
-	if (fence) return [fenceOpening(fence[1] ?? "", fence[2] ?? "")];
-	const text = line.replace(QUOTE_MARKS, "");
-	if (opensWithoutClosing(text, "$$", "$$")) {
-		return [{ kind: "math", closes: (next) => next.includes("$$") }];
-	}
-	if (opensWithoutClosing(text, "%%", "%%")) {
-		return [{ kind: "hidden", closes: (next) => next.includes("%%") }];
-	}
-	if (opensWithoutClosing(text, "<!--", "-->")) {
-		return [{ kind: "hidden", closes: (next) => next.includes("-->") }];
-	}
-	return [];
+function openingOf(line: Line, pairs: PairInNote[]): Opening[] {
+	// Quotes and bullets are peeled off first: one pattern for all of them would
+	// take exponential time on a line such as `- - - - - - -`.
+	const prefix = line.text.slice(0, containersLength(line.text));
+	const ticks = FENCE.exec(line.text.slice(prefix.length))?.[1];
+	if (ticks) return [fenceOpening(prefix, ticks)];
+	const text = line.text.replace(QUOTE_MARKS, "");
+	return pairs
+		.filter(({ open, close }) => text.startsWith(open) && !text.includes(close, open.length))
+		// Left open it is a typo: the rest of the note stays text.
+		.filter(({ lastClose }) => lastClose > line.to)
+		.map(({ kind, close }) => ({ kind, closes: (next) => next.includes(close) }));
 }
 
 function fenceOpening(prefix: string, ticks: string): Opening {
@@ -83,12 +89,14 @@ function fenceOpening(prefix: string, ticks: string): Opening {
 	};
 }
 
-function opensWithoutClosing(text: string, open: string, close: string): boolean {
-	return text.startsWith(open) && !text.includes(close, open.length);
-}
-
 function findEnd(lines: Line[], start: number, opening: Opening): BlockEnd {
 	const offset = lines.slice(start + 1).findIndex((line) => opening.closes(line.text));
 	if (offset < 0) return { next: lines.length, closed: false };
 	return { next: start + offset + 2, closed: true };
+}
+
+function toBlock(lines: Line[], start: number, block: Opening & BlockEnd): Block {
+	const first = lines[start] ?? EMPTY_LINE;
+	const last = lines[block.next - 1] ?? first;
+	return { kind: block.kind, closed: block.closed, from: first.from, to: last.to };
 }

@@ -1,0 +1,9 @@
+{
+	"id": "postilla",
+	"name": "Postilla",
+	"version": "0.0.1",
+	"minAppVersion": "1.7.2",
+	"description": "Add comments beside your text and reply without leaving the note, on tablet and desktop.",
+	"author": "Michele Dell'Aquila",
+	"isDesktopOnly": false
+}

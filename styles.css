@@ -1,0 +1,92 @@
+.postilla-text {
+	background-color: rgba(var(--color-yellow-rgb), 0.25);
+}
+
+.postilla-add-button,
+.postilla-popup {
+	position: absolute;
+	z-index: var(--layer-popover);
+	font-family: var(--font-interface);
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+button.postilla-add-button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	height: 44px;
+	padding: 0 var(--size-4-4);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 22px;
+	background-color: var(--background-primary);
+	color: var(--text-normal);
+	font-size: var(--font-ui-medium);
+	white-space: nowrap;
+	box-shadow: var(--shadow-s);
+	touch-action: manipulation;
+	-webkit-touch-callout: none;
+}
+
+.postilla-add-button-icon {
+	display: inline-flex;
+}
+
+.postilla-popup {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	box-sizing: border-box;
+	padding: var(--size-4-2) var(--size-4-3) var(--size-4-3);
+	overflow-y: auto;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-l);
+	background-color: var(--background-primary);
+	color: var(--text-normal);
+	box-shadow: var(--shadow-l);
+}
+
+.postilla-popup-header,
+.postilla-popup-footer {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.postilla-popup-footer {
+	justify-content: flex-end;
+}
+
+.postilla-popup-title {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	color: var(--text-muted);
+}
+
+.postilla-popup button.postilla-popup-close {
+	width: 44px;
+	height: 44px;
+	margin-inline-end: calc(-1 * var(--size-4-2));
+}
+
+.postilla-popup textarea.postilla-popup-field {
+	flex: 1 1 auto;
+	width: 100%;
+	min-height: 60px;
+	font-size: max(16px, var(--font-ui-medium));
+	line-height: var(--line-height-normal);
+	resize: none;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.postilla-popup button.postilla-popup-send {
+	min-width: 88px;
+	height: 44px;
+	font-size: var(--font-ui-medium);
+}
+
+.postilla-popup button.postilla-popup-send:disabled {
+	opacity: 0.5;
+}

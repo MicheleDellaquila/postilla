@@ -4,7 +4,10 @@ import { Notice, Platform, type App } from "obsidian";
 import type { TextRange } from "../format/types";
 import { AddButton } from "../ui/add-button";
 import { Popup } from "../ui/popup";
+import { commentsState } from "./comments-state";
 import { pendingRange, readPendingRange, setPendingRange } from "./decorations";
+import { hiddenMarkupExtension } from "./hidden-markup";
+import { passageMarks } from "./passage-marks";
 
 /** Button and popup of one editor. Obsidian rebuilds it when another note opens. */
 class PostillaView implements PluginValue {
@@ -77,7 +80,7 @@ export interface PostillaEditor {
 export function createPostillaEditor(app: App): PostillaEditor {
 	const plugin = ViewPlugin.define((view) => new PostillaView(view, app));
 	return {
-		extension: [pendingRange, plugin],
+		extension: [commentsState, hiddenMarkupExtension, passageMarks, pendingRange, plugin],
 		addComment(view) {
 			const { from, to, empty } = view.state.selection.main;
 			if (empty) new Notice("Seleziona il testo da commentare");

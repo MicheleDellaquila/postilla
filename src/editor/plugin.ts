@@ -1,8 +1,8 @@
 import type { Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin, type PluginValue, type ViewUpdate } from "@codemirror/view";
 import { Notice, Platform, type App } from "obsidian";
+import type { TextRange } from "../format/types";
 import { AddButton } from "../ui/add-button";
-import type { TextRange } from "../ui/geometry";
 import { Popup } from "../ui/popup";
 import { pendingRange, readPendingRange, setPendingRange } from "./decorations";
 

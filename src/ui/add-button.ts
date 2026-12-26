@@ -1,6 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 import { setIcon } from "obsidian";
-import { rangeRect, toEditorSpace, visibleBounds, type TextRange } from "./geometry";
+import type { TextRange } from "../format/types";
+import { rangeRect, toEditorSpace, visibleBounds } from "./geometry";
 import { placeButton, type Point } from "./placement";
 
 /** The selection changes continuously while its handles are dragged. */

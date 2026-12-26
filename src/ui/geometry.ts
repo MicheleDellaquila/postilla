@@ -1,10 +1,6 @@
 import type { EditorView } from "@codemirror/view";
+import type { TextRange } from "../format/types";
 import type { Rect } from "./placement";
-
-export interface TextRange {
-	from: number;
-	to: number;
-}
 
 /** The part of the note that is really visible: no keyboard, no mobile toolbar. */
 export function visibleBounds(view: EditorView): Rect {

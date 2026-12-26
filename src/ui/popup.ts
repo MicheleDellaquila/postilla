@@ -1,6 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 import { Scope, setIcon, type App } from "obsidian";
-import { rangeRect, toEditorSpace, visibleBounds, type TextRange } from "./geometry";
+import type { TextRange } from "../format/types";
+import { rangeRect, toEditorSpace, visibleBounds } from "./geometry";
 import { placePopup, popupWidth, type Rect } from "./placement";
 
 interface PopupOptions {

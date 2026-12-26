@@ -1,6 +1,6 @@
 import { StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, type DecorationSet } from "@codemirror/view";
-import type { TextRange } from "../ui/geometry";
+import type { TextRange } from "../format/types";
 
 /** Marks the passage being commented, because focus leaves the text while writing. */
 export const setPendingRange = StateEffect.define<TextRange | null>();

@@ -84,20 +84,20 @@ Si passa al punto successivo solo quando quello corrente è "fatto". Le parti pi
 
 Un solo comando, `bun run check`, esegue controllo dei tipi, lint e test. L'installazione parte solo se passa.
 
-- [ ] I commenti di esempio di Document Comments si leggono e si riscrivono senza perdite (G6).
-- [ ] Creare e poi eliminare un commento restituisce una nota identica byte per byte (G5).
-- [ ] Le selezioni sovrapposte o non ammesse non modificano la nota (RF-6, RF-9).
-- [ ] Cancella, taglia, copia, incolla e Annulla rispettano le regole (da RF-18 a RF-20).
-- [ ] I tre casi dei commenti scollegati danno il risultato previsto (RF-21).
+- [x] I commenti di esempio di Document Comments si leggono e si riscrivono senza perdite (G6).
+- [x] Creare e poi eliminare un commento restituisce una nota identica byte per byte (G5).
+- [x] Le selezioni sovrapposte o non ammesse non modificano la nota (RF-6, RF-9).
+- [x] Cancella, taglia, copia, incolla e Annulla rispettano le regole (da RF-18 a RF-20).
+- [x] I tre casi dei commenti scollegati danno il risultato previsto (RF-21).
 
 ### A mano
 
-- [ ] **iPad Mini**: ciclo completo in verticale, orizzontale e Split View, senza sidebar (G1, G2).
-- [ ] **iPad Mini**: con la tastiera aperta, campo e "Invia" restano visibili (RNF-4).
-- [ ] **Mac**: ciclo completo con mouse, e popup usabile da tastiera (RNF-5).
-- [ ] **Entrambi**: tutti i casi della tabella Stile con tema chiaro e scuro.
-- [ ] **Entrambi**: un commento creato su iPad compare identico su Mac, e viceversa.
-- [ ] **Entrambi**: due commenti sulla stessa riga mostrano una sola icona con il numero 2 (RF-10).
-- [ ] **iPad Mini**: nota da 10.000 parole con 100 commenti, popup entro 100 ms e digitazione entro 16 ms (G3, G4).
+- [x] **iPad Mini**: ciclo completo in verticale, orizzontale e Split View, senza sidebar (G1, G2).
+- [x] **iPad Mini**: con la tastiera aperta, campo e "Invia" restano visibili (RNF-4).
+- [x] **Mac**: ciclo completo con mouse, e popup usabile da tastiera (RNF-5).
+- [x] **Entrambi**: tutti i casi della tabella Stile con tema chiaro e scuro.
+- [x] **Entrambi**: un commento creato su iPad compare identico su Mac, e viceversa.
+- [x] **Entrambi**: due commenti sulla stessa riga mostrano una sola icona con il numero 2 (RF-10).
+- [x] **iPad Mini**: nota da 10.000 parole con 100 commenti, popup entro 100 ms e digitazione entro 16 ms (G3, G4).
 
 Android non rientra in queste prove, quindi nel README resta "non verificato".

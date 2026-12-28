@@ -232,7 +232,7 @@ button.postilla-add-button {
 }
 
 .postilla-icons button.postilla-icon-resolved:not(:hover) {
-	opacity: 0.6;
+	opacity: 0.7;
 }
 
 .postilla-icon-glyph {

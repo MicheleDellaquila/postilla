@@ -57,7 +57,7 @@ Traduce in requisiti verificabili quanto deciso nell'[intent](intent.md).
 - **RNF-2, supporto dichiarato**: iPad Mini è il dispositivo di prova. Android resta "non verificato" finché non viene provato. Su telefono valgono gli stessi comportamenti touch, senza ottimizzazioni.
 - **RNF-3, tocco**: ogni comando del popup, il pulsante "Aggiungi commento" e l'icona hanno un'area di almeno 44 × 44 px. I campi usano almeno 16 px, così iOS non ingrandisce la pagina.
 - **RNF-4, tastiera a schermo**: campo e pulsante "Invia" restano visibili quando la tastiera è aperta.
-- **RNF-5, accessibilità**: icone con etichetta, popup usabile da tastiera, focus restituito alla nota alla chiusura. Il contrasto del testo commentato è almeno 4,5:1 con tema chiaro e scuro.
+- **RNF-5, accessibilità**: icone con etichetta, popup usabile da tastiera, dove Tab non esce verso la nota, focus restituito alla nota alla chiusura. Il contrasto del testo commentato è almeno 4,5:1 con tema chiaro e scuro.
 - **RNF-6, integrità**: ogni scrittura parte dal contenuto aggiornato della nota e tocca solo i caratteri necessari. In caso di dubbio il plugin non scrive.
 - **RNF-7, privacy**: nessuna connessione di rete e nessuna telemetria. I commenti stanno solo nella nota, mai in `data.json`.
 - **RNF-8, pubblicazione**: ID `postilla`, `isDesktopOnly: false`, nessuna API di Node o Electron, licenza MIT con la nota di copyright di Kyle McDonald per il codice riusato.
@@ -139,7 +139,7 @@ Le opacità si regolano durante le prove su iPad, con tema chiaro e scuro.
 ### Layout
 
 - **Popup**: largo 340 px, o quanto il riquadro meno 16 px per lato se lo spazio è minore. Si apre sotto il passaggio, oppure sopra se sotto non entra. Se il contenuto è lungo, scorre all'interno e il campo resta visibile.
-- **Icona**: disegno di 20 px nel margine destro, allineato alla riga. Per i risolti l'opacità iniziale è 60%. Dove l'area di tocco si sovrappone al testo, il tocco vale per il testo.
+- **Icona**: disegno di 20 px nel margine destro, allineato alla riga. Per i risolti l'opacità è 70%, così il contrasto resta sopra 3:1 anche con il tema chiaro. Dove l'area di tocco si sovrappone al testo, il tocco vale per il testo.
 - **Margine**: il testo non viene spostato. Solo se il margine destro è inferiore a 28 px, le note con commenti ricevono lo spazio mancante per l'icona.
 - **Aspetto**: caratteri, sfondi e bordi usano le variabili CSS di Obsidian, così seguono il tema attivo.
 

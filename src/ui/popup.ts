@@ -128,11 +128,22 @@ export class Popup {
 	}
 
 	private readonly onKeyDown = (event: KeyboardEvent): void => {
-		if (event.key !== "Escape" || event.isComposing) return;
+		if (event.isComposing) return;
+		if (event.key === "Tab" && this.hasFocus()) this.keepFocusInside(event);
+		if (event.key !== "Escape") return;
 		event.preventDefault();
 		event.stopPropagation();
 		this.options.onClose();
 	};
+
+	/** Past the last control focus would reach the note, and the next Tab would write in it. */
+	private keepFocusInside(event: KeyboardEvent): void {
+		const controls = [...this.el.querySelectorAll<HTMLElement>("button:not(:disabled), textarea")];
+		const ends = event.shiftKey ? [controls.at(0), this.el] : [controls.at(-1)];
+		if (!ends.some((end) => end === this.doc.activeElement)) return;
+		event.preventDefault();
+		controls.at(event.shiftKey ? -1 : 0)?.focus();
+	}
 
 	private readonly onPointerDown = (event: PointerEvent): void => {
 		if (!event.composedPath().includes(this.el)) this.options.onDismiss();

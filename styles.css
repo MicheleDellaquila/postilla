@@ -48,58 +48,211 @@ button.postilla-add-button {
 .postilla-popup {
 	display: flex;
 	flex-direction: column;
-	gap: var(--size-4-2);
 	box-sizing: border-box;
-	padding: var(--size-4-2) var(--size-4-3) var(--size-4-3);
-	overflow-y: auto;
+	overflow: hidden;
 	border: 1px solid var(--background-modifier-border);
 	border-radius: var(--radius-l);
 	background-color: var(--background-primary);
 	color: var(--text-normal);
 	box-shadow: var(--shadow-l);
+	white-space: normal;
 }
 
-.postilla-popup-header,
-.postilla-popup-footer {
+.postilla-popup:focus {
+	outline: none;
+}
+
+.postilla-popup-bar,
+.postilla-popup-header {
 	display: flex;
-	flex-shrink: 0;
 	align-items: center;
-	justify-content: space-between;
 }
 
-.postilla-popup-footer {
-	justify-content: flex-end;
+.postilla-popup-bar {
+	flex-shrink: 0;
+	padding: var(--size-4-1) var(--size-4-1) 0 var(--size-4-3);
+}
+
+.postilla-popup-header {
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
 .postilla-popup-title {
+	flex: 1 1 auto;
 	font-size: var(--font-ui-small);
 	font-weight: var(--font-semibold);
 	color: var(--text-muted);
 }
 
-.postilla-popup button.postilla-popup-close {
+.postilla-popup button.postilla-icon-button {
+	flex-shrink: 0;
 	width: 44px;
 	height: 44px;
-	margin-inline-end: calc(-1 * var(--size-4-2));
 }
 
-.postilla-popup textarea.postilla-popup-field {
+.postilla-popup-body {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	padding: 0 var(--size-4-3) var(--size-4-3);
+}
+
+/*
+ * Only the messages scroll, so the reply field is always on screen. Reversed, the
+ * area starts from the last message and stays there when the keyboard opens.
+ */
+.postilla-popup-scroll {
+	display: flex;
+	flex-direction: column-reverse;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.postilla-popup-reply:not(:empty) {
+	flex-shrink: 0;
+	padding-top: var(--size-4-2);
+}
+
+.postilla-entry + .postilla-entry {
+	margin-top: var(--size-4-1);
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.postilla-entry-bar {
+	display: flex;
+	align-items: center;
+}
+
+.postilla-entry-signature {
+	display: flex;
 	flex: 1 1 auto;
-	width: 100%;
-	min-height: 60px;
-	font-size: max(16px, var(--font-ui-medium));
+	flex-wrap: wrap;
+	column-gap: var(--size-4-2);
+	min-width: 0;
+	font-size: var(--font-ui-small);
+}
+
+.postilla-entry-author {
+	font-weight: var(--font-semibold);
+}
+
+.postilla-entry-date {
+	color: var(--text-muted);
+}
+
+.postilla-entry-text {
+	padding-bottom: var(--size-4-2);
+	font-size: var(--font-ui-medium);
 	line-height: var(--line-height-normal);
-	resize: none;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 	user-select: text;
 	-webkit-user-select: text;
 }
 
-.postilla-popup button.postilla-popup-send {
+.postilla-popup button.postilla-list-row {
+	display: block;
+	width: 100%;
+	height: auto;
+	min-height: 44px;
+	padding: var(--size-4-2) var(--size-4-3);
+	background: none;
+	box-shadow: none;
+	text-align: start;
+	white-space: normal;
+}
+
+.postilla-popup button.postilla-list-row:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.postilla-list-quote,
+.postilla-list-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.postilla-list-quote,
+.postilla-list-detail {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.postilla-list-text {
+	font-size: var(--font-ui-medium);
+}
+
+.postilla-popup textarea.postilla-composer-field {
+	display: block;
+	width: 100%;
+	max-height: 30vh;
+	font-size: max(16px, var(--font-ui-medium));
+	line-height: var(--line-height-normal);
+	resize: none;
+	field-sizing: content;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.postilla-composer-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--size-4-2);
+	padding-top: var(--size-4-2);
+}
+
+.postilla-popup .postilla-composer-actions button {
 	min-width: 88px;
 	height: 44px;
 	font-size: var(--font-ui-medium);
 }
 
-.postilla-popup button.postilla-popup-send:disabled {
+.postilla-popup button.postilla-composer-send:disabled {
 	opacity: 0.5;
+}
+
+.postilla-icons {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1;
+}
+
+.postilla-icons button.postilla-icon {
+	position: absolute;
+	padding: 0;
+	border: none;
+	background: none;
+	box-shadow: none;
+	color: var(--text-muted);
+	touch-action: manipulation;
+}
+
+.postilla-icons button.postilla-icon:hover {
+	color: var(--text-normal);
+}
+
+.postilla-icon-glyph {
+	--icon-size: 20px;
+	position: absolute;
+	top: calc(var(--postilla-center) - 10px);
+	left: 4px;
+	width: 20px;
+	height: 20px;
+}
+
+.postilla-icon-count {
+	position: absolute;
+	inset: 0 0 3px;
+	font-size: 11px;
+	font-weight: var(--font-semibold);
+	line-height: 17px;
+	text-align: center;
+}
+
+.cm-editor[data-postilla-margin] .cm-content {
+	padding-inline-end: var(--postilla-missing-margin);
 }

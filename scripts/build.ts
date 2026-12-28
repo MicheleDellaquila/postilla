@@ -8,7 +8,14 @@ await build({
 	bundle: true,
 	format: "cjs",
 	target: "es2020",
-	external: ["obsidian", "@codemirror/state", "@codemirror/view", "@codemirror/language"],
+	// Obsidian provides these, and only its own copies share state with the editor.
+	external: [
+		"obsidian",
+		"@codemirror/commands",
+		"@codemirror/language",
+		"@codemirror/state",
+		"@codemirror/view",
+	],
 	treeShaking: true,
 	logLevel: "info",
 });

@@ -1,135 +1,140 @@
 import type { EditorView } from "@codemirror/view";
-import { Scope, setIcon, type App } from "obsidian";
+import { Scope, type App } from "obsidian";
 import type { TextRange } from "../format/types";
-import { rangeRect, toEditorSpace, visibleBounds } from "./geometry";
+import { addIconButton } from "./buttons";
+import { rangeRects, toEditorSpace, visibleBounds } from "./geometry";
 import { placePopup, popupWidth, type Rect } from "./placement";
 
-interface PopupOptions {
+export interface PopupOptions {
 	app: App;
 	view: EditorView;
 	/** Read on every move, because the passage shifts when the note changes. */
-	range: () => TextRange | null;
-	onSend: (text: string) => void;
-	/** `refocus` is false when the user has already tapped somewhere else. */
-	onClose: (refocus: boolean) => void;
+	anchors: () => TextRange[];
+	/** Closed with Esc or the button: focus goes back to the note. */
+	onClose: () => void;
+	/** Closed by tapping elsewhere: focus stays where the user put it. */
+	onDismiss: () => void;
 }
 
-/** Panel anchored to a passage, with a field to write in. */
+interface Box {
+	left: number;
+	top: number;
+	width: number;
+	maxHeight: number;
+}
+
+/** Empty panel anchored to a passage. Its content belongs to whoever opens it. */
 export class Popup {
+	/** Buttons and title, before the close button. */
+	readonly header: HTMLElement;
+	readonly body: HTMLElement;
 	private readonly el: HTMLElement;
-	private readonly field: HTMLTextAreaElement;
-	private readonly send: HTMLButtonElement;
-	private readonly scope = new Scope();
 	private readonly resize: ResizeObserver;
 	private readonly doc: Document;
-	private scoped = false;
-	private lastAnchor: Rect | null = null;
+	/** Without a parent it keeps Obsidian's shortcuts away from the note. */
+	private readonly scope = new Scope();
+	private isScoped = false;
+	/** Kept for when the passage scrolls out of the drawn part of the note. */
+	private lastAnchor: Rect[] = [];
 
 	constructor(private readonly options: PopupOptions) {
-		const { view } = options;
-		this.doc = view.dom.ownerDocument;
-		this.el = view.dom.createDiv({
-			cls: "postilla-popup",
-			attr: { role: "dialog", "aria-label": "Aggiungi commento" },
-		});
-
-		const header = this.el.createDiv({ cls: "postilla-popup-header" });
-		header.createSpan({ cls: "postilla-popup-title", text: "Nuovo commento" });
-		const close = header.createEl("button", {
-			cls: "postilla-popup-close clickable-icon",
-			attr: { type: "button", "aria-label": "Chiudi" },
-		});
-		setIcon(close, "x");
-		close.addEventListener("click", () => options.onClose(true));
-
-		this.field = this.el.createEl("textarea", {
-			cls: "postilla-popup-field",
-			attr: { rows: "3", placeholder: "Scrivi una domanda o una nota", "aria-label": "Commento" },
-		});
-		const footer = this.el.createDiv({ cls: "postilla-popup-footer" });
-		this.send = footer.createEl("button", {
-			cls: "postilla-popup-send mod-cta",
-			text: "Invia",
-			attr: { type: "button" },
-		});
-		this.send.disabled = true;
-		this.field.addEventListener("input", () => {
-			this.send.disabled = this.field.value.trim() === "";
-		});
-		this.send.addEventListener("click", () => this.submit());
-
-		// Obsidian's shortcuts must not reach the note while the popup has focus.
-		this.scope.register([], "Escape", () => {
-			options.onClose(true);
-			return false;
-		});
-		this.scope.register(["Mod"], "Enter", () => {
-			this.submit();
-			return false;
-		});
-		this.el.addEventListener("focusin", () => this.setScope(true));
-		this.el.addEventListener("focusout", () => this.setScope(false));
-
-		this.doc.addEventListener("pointerdown", this.onPointerDown, true);
-		this.doc.defaultView?.visualViewport?.addEventListener("resize", this.onViewportResize);
+		this.doc = options.view.dom.ownerDocument;
+		this.el = options.view.dom.createDiv({ cls: "postilla-popup", attr: { role: "dialog", tabindex: "-1" } });
+		const bar = this.el.createDiv({ cls: "postilla-popup-bar" });
+		this.header = bar.createDiv({ cls: "postilla-popup-header" });
+		addIconButton(bar, { icon: "x", label: "Chiudi", onClick: options.onClose });
+		this.body = this.el.createDiv({ cls: "postilla-popup-body" });
 		this.resize = new ResizeObserver(() => this.position());
-		this.resize.observe(this.el);
-		this.resize.observe(view.scrollDOM);
-
+		this.listen();
 		this.position();
-		this.field.focus({ preventScroll: true });
 	}
 
-	position(): void {
-		const { view, range } = this.options;
-		view.requestMeasure({
+	private listen(): void {
+		this.el.addEventListener("focusin", () => this.enterScope());
+		this.el.addEventListener("focusout", () => this.leaveScope());
+		// The editor contains the popup, so this covers both while either has focus.
+		this.options.view.dom.addEventListener("keydown", this.onKeyDown, true);
+		this.doc.addEventListener("pointerdown", this.onPointerDown, true);
+		this.doc.defaultView?.visualViewport?.addEventListener("resize", this.position);
+		this.resize.observe(this.el);
+		this.resize.observe(this.options.view.scrollDOM);
+	}
+
+	setTitle(title: string): void {
+		this.el.setAttribute("aria-label", title);
+	}
+
+	/**
+	 * Draws again without losing focus when the focused button is replaced. It goes
+	 * to the panel and not to a field, which would raise the keyboard on a tablet.
+	 */
+	redraw(draw: () => void): void {
+		const hadFocus = this.hasFocus();
+		draw();
+		if (hadFocus && !this.hasFocus()) this.el.focus({ preventScroll: true });
+	}
+
+	private hasFocus(): boolean {
+		return this.el.contains(this.doc.activeElement);
+	}
+
+	readonly position = (): void => {
+		this.options.view.requestMeasure<Box[]>({
 			key: this,
-			read: () => {
-				const current = range();
-				const rect = current && rangeRect(view, current);
-				if (rect) this.lastAnchor = rect;
-				if (!this.lastAnchor) return null;
-				const bounds = visibleBounds(view);
-				const width = popupWidth(bounds);
-				const height = this.el.offsetHeight;
-				const place = placePopup(this.lastAnchor, bounds, { width, height });
-				return { ...toEditorSpace(view, place), width, maxHeight: place.maxHeight };
-			},
-			write: (place) => {
-				if (!place) return;
+			read: () => this.measure(),
+			write: ([box]) => {
+				if (!box) return;
 				this.el.setCssStyles({
-					left: `${place.left}px`,
-					top: `${place.top}px`,
-					width: `${place.width}px`,
-					maxHeight: `${place.maxHeight}px`,
+					left: `${box.left}px`,
+					top: `${box.top}px`,
+					width: `${box.width}px`,
+					maxHeight: `${box.maxHeight}px`,
 				});
 			},
+		});
+	};
+
+	private measure(): Box[] {
+		const { view, anchors } = this.options;
+		const drawn = anchors().flatMap((range) => rangeRects(view, range));
+		if (drawn.length > 0) this.lastAnchor = drawn;
+		const bounds = visibleBounds(view);
+		const width = popupWidth(bounds);
+		return this.lastAnchor.slice(0, 1).map((anchor) => {
+			const place = placePopup(anchor, bounds, { width, height: this.el.offsetHeight });
+			return { ...toEditorSpace(view, place), width, maxHeight: place.maxHeight };
 		});
 	}
 
 	destroy(): void {
-		this.setScope(false);
+		this.leaveScope();
 		this.resize.disconnect();
+		this.options.view.dom.removeEventListener("keydown", this.onKeyDown, true);
 		this.doc.removeEventListener("pointerdown", this.onPointerDown, true);
-		this.doc.defaultView?.visualViewport?.removeEventListener("resize", this.onViewportResize);
+		this.doc.defaultView?.visualViewport?.removeEventListener("resize", this.position);
 		this.el.remove();
 	}
 
-	private submit(): void {
-		const text = this.field.value.trim();
-		if (text) this.options.onSend(text);
+	private enterScope(): void {
+		if (this.isScoped) return;
+		this.isScoped = true;
+		this.options.app.keymap.pushScope(this.scope);
 	}
 
-	private setScope(active: boolean): void {
-		if (active === this.scoped) return;
-		this.scoped = active;
-		if (active) this.options.app.keymap.pushScope(this.scope);
-		else this.options.app.keymap.popScope(this.scope);
+	private leaveScope(): void {
+		if (!this.isScoped) return;
+		this.isScoped = false;
+		this.options.app.keymap.popScope(this.scope);
 	}
 
-	private readonly onPointerDown = (event: PointerEvent): void => {
-		if (!event.composedPath().includes(this.el)) this.options.onClose(false);
+	private readonly onKeyDown = (event: KeyboardEvent): void => {
+		if (event.key !== "Escape" || event.isComposing) return;
+		event.preventDefault();
+		event.stopPropagation();
+		this.options.onClose();
 	};
 
-	private readonly onViewportResize = (): void => this.position();
+	private readonly onPointerDown = (event: PointerEvent): void => {
+		if (!event.composedPath().includes(this.el)) this.options.onDismiss();
+	};
 }

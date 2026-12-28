@@ -12,8 +12,12 @@ import { passageTones, type TonedRange } from "../comments/passage-tones";
 import { passageOf } from "../format/parse";
 import { overlaps } from "../format/ranges";
 import type { ParsedComment } from "../format/types";
-import { commentsState } from "./comments-state";
 import { highlightsIn } from "./highlights";
+import { visibleComments } from "./visible-comments";
+
+/** Covers the whole passage, even where the highlight leaves nothing to colour. */
+export const PASSAGE_CLASS = "postilla-passage";
+const tappable = Decoration.mark({ class: PASSAGE_CLASS });
 
 /** Background of the commented text on screen. */
 class PassageMarks implements PluginValue {
@@ -41,24 +45,16 @@ function hasNewSyntax({ startState, state }: ViewUpdate): boolean {
 
 function buildMarks({ state, viewport }: EditorView): DecorationSet {
 	const doc = state.doc.toString();
-	const marks = state
-		.field(commentsState)
-		.filter((comment) => isOnText(comment) && overlaps(passageOf(comment), viewport))
+	const marks = visibleComments(state)
+		.filter((comment) => overlaps(passageOf(comment), viewport))
 		.flatMap((comment) => marksOf(state, doc, comment));
 	return Decoration.set(marks, true);
 }
 
-/** Comments on lines of code stay in the note, but have no interface here. */
-function isOnText(comment: ParsedComment): boolean {
-	const { from, to } = passageOf(comment);
-	return from < to && !comment.otherAttributes.some(({ key }) => key === "line");
-}
-
 function marksOf(state: EditorState, doc: string, comment: ParsedComment): Range<Decoration>[] {
 	const passage = passageOf(comment);
-	return passageTones(doc, passage, highlightsIn(state, passage)).map((range) =>
-		markOf(comment, range),
-	);
+	const tones = passageTones(doc, passage, highlightsIn(state, passage));
+	return [tappable.range(passage.from, passage.to), ...tones.map((range) => markOf(comment, range))];
 }
 
 function markOf(comment: ParsedComment, { from, to, tone }: TonedRange): Range<Decoration> {

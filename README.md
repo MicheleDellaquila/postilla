@@ -2,7 +2,7 @@
 
 Plugin per Obsidian: commenti accanto al testo, da leggere e a cui rispondere senza lasciare la nota.
 
-**Stato: prototipo.** Pulsante e popup si aprono, ma i commenti non vengono ancora salvati.
+**Stato: in sviluppo.** I commenti già presenti in una nota si leggono, si modificano, si risolvono e si eliminano dal popup. Crearne di nuovi non è ancora possibile.
 
 ## Sviluppo
 

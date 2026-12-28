@@ -42,7 +42,7 @@ Postilla, un plugin proprio, con interfaccia e identità nuove. Aggiungere, legg
 | ------------------------------------- | ------------------------------------------------------------------------------------ |
 | Commentato o aperto                   | Sfondo giallo                                                                        |
 | Parola evidenziata dentro un commento | Ignora la parola evidenziata e imposta un colore giallo tenuo per il resto del testo |
-| Commento risolto                      | sfondo giallo con la riga superiore sottile                                          |
+| Commento risolto                      | Sfondo giallo. L'icona è sbiadita e contiene un segno di spunta                      |
 
 Se il testo commentato è interamente evidenziato, lo sfondo non cambia e il commento si riconosce dall'icona.
 

@@ -54,10 +54,9 @@ function buildMarks({ state, viewport }: EditorView): DecorationSet {
 function marksOf(state: EditorState, doc: string, comment: ParsedComment): Range<Decoration>[] {
 	const passage = passageOf(comment);
 	const tones = passageTones(doc, passage, highlightsIn(state, passage));
-	return [tappable.range(passage.from, passage.to), ...tones.map((range) => markOf(comment, range))];
+	return [tappable.range(passage.from, passage.to), ...tones.map(markOf)];
 }
 
-function markOf(comment: ParsedComment, { from, to, tone }: TonedRange): Range<Decoration> {
-	const classes = `postilla-text postilla-text-${tone} postilla-text-${comment.status}`;
-	return Decoration.mark({ class: classes }).range(from, to);
+function markOf({ from, to, tone }: TonedRange): Range<Decoration> {
+	return Decoration.mark({ class: `postilla-text postilla-text-${tone}` }).range(from, to);
 }

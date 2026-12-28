@@ -61,10 +61,10 @@ export class MarginIcons {
 		const { viewport, scrollDOM } = this.view;
 		if (from < viewport.from || from > viewport.to) return [];
 		const rect = this.view.coordsAtPos(from, 1);
+		if (!rect) return [];
 		const offset = scrollDOM.scrollTop - paneTop;
-		return rect
-			? [{ id: comment.id, top: rect.top + offset, bottom: rect.bottom + offset }]
-			: [];
+		const isResolved = comment.status === "resolved";
+		return [{ id: comment.id, isResolved, top: rect.top + offset, bottom: rect.bottom + offset }];
 	}
 
 	private draw(layout: Layout): void {
@@ -85,14 +85,12 @@ export class MarginIcons {
 	}
 
 	private drawIcon({ left, width }: Layout, row: IconRow): void {
-		const count = row.ids.length;
 		const button = this.layer.createEl("button", {
 			cls: "postilla-icon",
-			attr: { type: "button", "aria-label": count === 1 ? "Apri commento" : `Apri ${count} commenti` },
+			attr: { type: "button", "aria-label": labelOf(row) },
 		});
-		const glyph = button.createSpan({ cls: "postilla-icon-glyph" });
-		setIcon(glyph, count === 1 ? "message-square-text" : "message-square");
-		if (count > 1) glyph.createSpan({ cls: "postilla-icon-count", text: String(count) });
+		button.toggleClass("postilla-icon-resolved", row.isResolved);
+		drawGlyph(button.createSpan({ cls: "postilla-icon-glyph" }), row);
 		button.setCssProps({ "--postilla-center": `${row.center}px` });
 		button.setCssStyles({
 			left: `${left}px`,
@@ -109,4 +107,17 @@ export class MarginIcons {
 		this.reserveMargin(0);
 		this.layer.remove();
 	}
+}
+
+function labelOf({ ids, isResolved }: IconRow): string {
+	if (ids.length === 1) return isResolved ? "Apri commento risolto" : "Apri commento";
+	return `Apri ${ids.length} commenti${isResolved ? " risolti" : ""}`;
+}
+
+/** The number wins over the check: it is the only hint that there are more comments. */
+function drawGlyph(glyph: HTMLElement, { ids, isResolved }: IconRow): void {
+	const isSingle = ids.length === 1;
+	setIcon(glyph, isSingle && !isResolved ? "message-square-text" : "message-square");
+	if (!isSingle) glyph.createSpan({ cls: "postilla-icon-count", text: String(ids.length) });
+	else if (isResolved) setIcon(glyph.createSpan({ cls: "postilla-icon-check" }), "check");
 }

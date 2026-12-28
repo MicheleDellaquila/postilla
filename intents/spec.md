@@ -28,7 +28,7 @@ Traduce in requisiti verificabili quanto deciso nell'[intent](intent.md).
 
 ### Consultazione e gestione
 
-- **RF-10**: ogni riga visiva in cui inizia almeno un commento mostra un'icona nel margine destro. Con due o più commenti l'icona è una sola e riporta il loro numero. Il conteggio include i risolti ed esclude le risposte.
+- **RF-10**: ogni riga visiva in cui inizia almeno un commento mostra un'icona nel margine destro. Con due o più commenti l'icona è una sola e riporta il loro numero. Il conteggio include i risolti ed esclude le risposte. Se tutti i commenti della riga sono risolti l'icona è sbiadita e, quando il commento è uno solo, contiene un segno di spunta.
 - **RF-11**: toccare l'icona apre il popup. Con più commenti, il popup li elenca nell'ordine del testo.
 - **RF-12**: toccare il testo commentato apre direttamente quel commento.
 - **RF-13**: il popup mostra autore, data, testo, risposte e campo per rispondere.
@@ -132,14 +132,14 @@ stateDiagram-v2
 | Commentato o aperto nel popup          | Sfondo giallo, opacità iniziale 25%                                                     |
 | Con una parola evidenziata all'interno | La parola mantiene la sua evidenziazione. Il resto è giallo tenue, opacità iniziale 12% |
 | Tutto evidenziato                      | Nessun cambiamento allo sfondo. Il commento si riconosce dall'icona                     |
-| Risolto                                | Sfondo giallo e riga superiore di 1 px                                                  |
+| Risolto                                | Sfondo giallo, come un commento aperto. Lo stato si riconosce dall'icona (RF-10)        |
 
 Le opacità si regolano durante le prove su iPad, con tema chiaro e scuro.
 
 ### Layout
 
 - **Popup**: largo 340 px, o quanto il riquadro meno 16 px per lato se lo spazio è minore. Si apre sotto il passaggio, oppure sopra se sotto non entra. Se il contenuto è lungo, scorre all'interno e il campo resta visibile.
-- **Icona**: disegno di 20 px nel margine destro, allineato alla riga. Dove l'area di tocco si sovrappone al testo, il tocco vale per il testo.
+- **Icona**: disegno di 20 px nel margine destro, allineato alla riga. Per i risolti l'opacità iniziale è 60%. Dove l'area di tocco si sovrappone al testo, il tocco vale per il testo.
 - **Margine**: il testo non viene spostato. Solo se il margine destro è inferiore a 28 px, le note con commenti ricevono lo spazio mancante per l'icona.
 - **Aspetto**: caratteri, sfondi e bordi usano le variabili CSS di Obsidian, così seguono il tema attivo.
 

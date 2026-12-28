@@ -1,6 +1,7 @@
 /** Where a comment starts, in px from the top of the note. */
 export interface IconAnchor {
 	id: string;
+	isResolved: boolean;
 	top: number;
 	bottom: number;
 }
@@ -8,6 +9,8 @@ export interface IconAnchor {
 /** One icon: the comments that start on the same visual line. */
 export interface IconRow {
 	ids: string[];
+	/** All of them are: a single open comment still needs attention. */
+	isResolved: boolean;
 	/** Tappable area. */
 	top: number;
 	height: number;
@@ -28,6 +31,7 @@ export function iconRows(anchors: IconAnchor[]): IconRow[] {
 		const bottom = Math.min(center + TOUCH_SIZE / 2, halfway(centers[index + 1], center, Infinity));
 		return {
 			ids: line.map((anchor) => anchor.id),
+			isResolved: line.every((anchor) => anchor.isResolved),
 			top,
 			height: bottom - top,
 			center: center - top,

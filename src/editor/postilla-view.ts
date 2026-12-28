@@ -1,5 +1,6 @@
 import type { EditorView, PluginValue, ViewUpdate } from "@codemirror/view";
 import { Platform, type App } from "obsidian";
+import { commentableRange } from "../comments/selection";
 import { passageOf } from "../format/parse";
 import { contains } from "../format/ranges";
 import type { TextRange } from "../format/types";
@@ -7,10 +8,12 @@ import { AddButton } from "../ui/add-button";
 import { Drafts } from "../ui/drafts";
 import { MarginIcons } from "../ui/margin-icons";
 import { CommentsPopup } from "./comments-popup";
-import { openNewComment } from "./new-comment-popup";
-import { NO_POPUP, type OpenPopup, type PopupHost } from "./open-popup";
+import { openNewComment, type NewCommentHost } from "./new-comment-popup";
+import { isTableCell } from "./note-editor";
+import { NO_POPUP, type OpenPopup, type PopupContext } from "./open-popup";
 import { PASSAGE_CLASS } from "./passage-marks";
-import { clearPending, markPending } from "./pending-passage";
+import { clearPending, markPending, pendingRanges } from "./pending-passage";
+import { orNotice } from "./refusals";
 import { visibleComments } from "./visible-comments";
 
 /** Interface of one editor. Obsidian rebuilds it when another note opens. */
@@ -42,17 +45,29 @@ export class PostillaView implements PluginValue {
 		if (update.docChanged || update.viewportChanged || update.geometryChanged) this.icons.update();
 		if (update.docChanged) this.popup.refresh();
 		else if (update.geometryChanged) this.popup.position();
-		if (this.popup.isOpen) return;
+		// The note mirrors the selection of a cell, and its button explains the refusal.
+		if (this.popup.isOpen || isTableCell(this.view)) return;
 		if (update.selectionSet || update.docChanged) this.buttons.forEach((b) => b.followSelection());
 		else if (update.geometryChanged) this.buttons.forEach((b) => b.position());
 	}
 
-	/** Opens the popup to comment on a passage. */
-	write(range: TextRange): void {
+	/** Opens the popup to comment on a selection, or explains why it cannot be done. */
+	write(selection: TextRange): void {
 		this.dismiss();
 		this.buttons.forEach((button) => button.hide());
+		const [range] = orNotice(() => commentableRange(this.view.state.doc.toString(), selection));
+		if (!range) return;
 		this.view.dispatch({ effects: markPending.of(range) });
 		this.popup = openNewComment(this.context(), this.host);
+	}
+
+	/** The pending passage is now the one of the new comment, which is shown in its place. */
+	private showSaved(): void {
+		const [passage] = pendingRanges(this.view);
+		if (!passage) return;
+		// Left selected, the text would offer to be commented again.
+		this.view.dispatch({ selection: { anchor: passage.to } });
+		this.openFromIcon(this.commentAt(passage.from));
 	}
 
 	private openFromIcon(ids: string[]): void {
@@ -70,11 +85,11 @@ export class PostillaView implements PluginValue {
 		return [popup];
 	}
 
-	private context(): { app: App; view: EditorView; drafts: Drafts } {
+	private context(): PopupContext {
 		return { app: this.app, view: this.view, drafts: this.drafts };
 	}
 
-	private readonly host: PopupHost = {
+	private readonly host: NewCommentHost = {
 		close: () => {
 			this.dismiss();
 			this.view.focus();
@@ -82,6 +97,7 @@ export class PostillaView implements PluginValue {
 			this.buttons.forEach((button) => button.followSelection());
 		},
 		dismiss: () => this.dismiss(),
+		saved: () => this.showSaved(),
 	};
 
 	private dismiss(): void {

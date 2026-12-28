@@ -59,6 +59,8 @@ export class Composer {
 		this.options.drafts.discard(this.options.draftKey);
 		this.field.value = "";
 		this.updateSend();
+		// The button that was tapped is now disabled, and would lose focus to the page.
+		this.focus();
 	}
 
 	private updateSend(): void {

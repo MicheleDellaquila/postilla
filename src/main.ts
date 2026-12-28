@@ -1,6 +1,6 @@
-import type { EditorView } from "@codemirror/view";
 import { Platform, Plugin, type Editor, type Menu } from "obsidian";
 import { createPostillaEditor, type PostillaEditor } from "./editor/plugin";
+import { viewsOf } from "./editor/note-editor";
 
 const ADD_COMMENT = { title: "Aggiungi commento", icon: "message-square-plus" };
 
@@ -29,8 +29,6 @@ function addMenuItem(menu: Menu, onClick: () => void): void {
 	);
 }
 
-/** Obsidian exposes the CodeMirror view on its editor, but not in the public types. */
 function addComment(postilla: PostillaEditor, editor: Editor): void {
-	const { cm } = editor as Editor & { cm?: EditorView };
-	if (cm) postilla.addComment(cm);
+	viewsOf(editor).forEach((view) => postilla.addComment(view));
 }

@@ -1,24 +1,27 @@
 import type { EditorView } from "@codemirror/view";
-import { Notice, type App } from "obsidian";
+import type { Change } from "../comments/changes";
+import { addComment } from "../comments/edits";
+import { CommentError } from "../comments/errors";
 import { Composer } from "../ui/composer";
-import type { Drafts } from "../ui/drafts";
 import { Popup } from "../ui/popup";
-import type { OpenPopup, PopupHost } from "./open-popup";
+import { messageNow } from "./message";
+import type { OpenPopup, PopupContext, PopupHost } from "./open-popup";
 import { pendingRanges } from "./pending-passage";
+import { saveChanges } from "./save-changes";
 
-interface Context {
-	app: App;
-	view: EditorView;
-	drafts: Drafts;
+export interface NewCommentHost extends PopupHost {
+	/** Called once the comment is in the note. */
+	saved: () => void;
 }
 
 /** Popup to write a comment on the pending passage. */
-export function openNewComment({ app, view, drafts }: Context, host: PopupHost): OpenPopup {
+export function openNewComment(context: PopupContext, host: NewCommentHost): OpenPopup {
+	const { app, view } = context;
 	const anchors = () => pendingRanges(view);
 	const popup = new Popup({ app, view, anchors, onClose: host.close, onDismiss: host.dismiss });
 	popup.setTitle("Nuovo commento");
 	popup.header.createSpan({ cls: "postilla-popup-title", text: "Nuovo commento" });
-	addComposer(popup, drafts, host).focus();
+	addComposer(popup, context, host).focus();
 	return {
 		ids: [],
 		isOpen: true,
@@ -28,7 +31,8 @@ export function openNewComment({ app, view, drafts }: Context, host: PopupHost):
 	};
 }
 
-function addComposer(popup: Popup, drafts: Drafts, host: PopupHost): Composer {
+function addComposer(popup: Popup, context: PopupContext, host: NewCommentHost): Composer {
+	const { view, drafts } = context;
 	return new Composer(popup.body, {
 		label: "Commento",
 		placeholder: "Scrivi una domanda o una nota",
@@ -36,10 +40,17 @@ function addComposer(popup: Popup, drafts: Drafts, host: PopupHost): Composer {
 		initialText: "",
 		drafts,
 		draftKey: "new",
-		onSend: () => {
-			new Notice("Prova: il commento non viene ancora salvato.");
-			host.close();
-			return true;
+		onSend: (text) => {
+			const isSaved = saveChanges(view, (doc) => commentPending(view, doc, text));
+			if (isSaved) host.saved();
+			return isSaved;
 		},
 	});
+}
+
+/** The passage may have been deleted while writing, for example by a sync. */
+function commentPending(view: EditorView, doc: string, text: string): Change[] {
+	const [range] = pendingRanges(view);
+	if (!range) throw new CommentError("Il testo da commentare non c'è più");
+	return addComment(doc, range, messageNow(text));
 }

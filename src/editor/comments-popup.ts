@@ -1,5 +1,4 @@
-import type { EditorView } from "@codemirror/view";
-import { Notice, type App } from "obsidian";
+import { Notice } from "obsidian";
 import {
 	addReply,
 	deleteEntry,
@@ -12,18 +11,12 @@ import type { ParsedComment } from "../format/types";
 import { addIconButton } from "../ui/buttons";
 import { renderCommentList } from "../ui/comment-list";
 import { Composer } from "../ui/composer";
-import type { Drafts } from "../ui/drafts";
 import { Popup } from "../ui/popup";
 import { renderThread } from "../ui/thread-view";
-import type { OpenPopup, PopupHost } from "./open-popup";
+import { messageNow } from "./message";
+import type { OpenPopup, PopupContext, PopupHost } from "./open-popup";
 import { saveChanges } from "./save-changes";
 import { visibleComments } from "./visible-comments";
-
-interface Context {
-	app: App;
-	view: EditorView;
-	drafts: Drafts;
-}
 
 const LIST = "";
 
@@ -40,7 +33,7 @@ export class CommentsPopup implements OpenPopup {
 	private replyFocus: () => void = () => {};
 
 	constructor(
-		private readonly context: Context,
+		private readonly context: PopupContext,
 		readonly ids: string[],
 		private readonly host: PopupHost,
 	) {
@@ -144,7 +137,7 @@ export class CommentsPopup implements OpenPopup {
 			drafts: this.context.drafts,
 			draftKey: `reply:${id}`,
 			onSend: (text) =>
-				saveChanges(this.context.view, (doc) => addReply(doc, id, { text, createdAt: now() })),
+				saveChanges(this.context.view, (doc) => addReply(doc, id, messageNow(text))),
 		});
 		this.replyFocus = () => composer.focus();
 	}
@@ -210,8 +203,4 @@ export class CommentsPopup implements OpenPopup {
 	destroy(): void {
 		this.popup.destroy();
 	}
-}
-
-function now(): string {
-	return new Date().toISOString();
 }

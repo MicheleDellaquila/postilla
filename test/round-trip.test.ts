@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
 import { applyChanges, type Change } from "../src/comments/changes";
 import { addComment, deleteComment } from "../src/comments/edits";
+import { commentableRange } from "../src/comments/selection";
 import { CommentError } from "../src/comments/errors";
 import { parseComments, passageOf } from "../src/format/parse";
+import type { TextRange } from "../src/format/types";
 import { MESSAGE } from "./helpers";
 
 const NOTES = {
@@ -22,6 +24,7 @@ test.each(Object.entries(NOTES))(
 				const changes = tryToAdd(note, from, to);
 				if (changes.length === 0) continue;
 				accepted++;
+				expectStable(note, { from, to });
 				expectReversible(note, applyChanges(note, changes));
 			}
 		}
@@ -37,6 +40,13 @@ function tryToAdd(note: string, from: number, to: number): Change[] {
 		if (error instanceof CommentError) return [];
 		throw error;
 	}
+}
+
+/** The popup settles the range on opening, and saving must not move it again. */
+function expectStable(note: string, selection: TextRange): void {
+	const range = commentableRange(note, selection);
+	const again = commentableRange(note, range);
+	if (again.from !== range.from || again.to !== range.to) expect(again).toEqual(range);
 }
 
 function expectReversible(note: string, commented: string): void {

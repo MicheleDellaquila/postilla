@@ -15,6 +15,16 @@ export function applyChanges(doc: string, changes: Change[]): string {
 	return result + doc.slice(position);
 }
 
+/** Where a position ends up after the changes, past the text inserted right there. */
+export function positionAfter(changes: Change[], position: number): number {
+	return changes
+		.filter((change) => change.from <= position)
+		.reduce(
+			(moved, { from, to, insert }) => moved + insert.length - (Math.min(to, position) - from),
+			position,
+		);
+}
+
 /** Replaces a stretch of the note touching only the characters that differ. */
 export function replaceRange(doc: string, range: TextRange, next: string): Change[] {
 	const current = doc.slice(range.from, range.to);

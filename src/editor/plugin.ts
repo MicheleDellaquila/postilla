@@ -2,10 +2,12 @@ import type { Extension } from "@codemirror/state";
 import { ViewPlugin, type EditorView } from "@codemirror/view";
 import { Notice, type App } from "obsidian";
 import { commentsState } from "./comments-state";
+import { deletedCommentsNotice } from "./deleted-comments";
 import { hiddenMarkupExtension } from "./hidden-markup";
 import { passageMarks } from "./passage-marks";
 import { pendingPassage } from "./pending-passage";
 import { PostillaView } from "./postilla-view";
+import { userEditsExtension } from "./user-edits";
 
 export interface PostillaEditor {
 	extension: Extension;
@@ -16,7 +18,15 @@ export interface PostillaEditor {
 export function createPostillaEditor(app: App): PostillaEditor {
 	const plugin = ViewPlugin.define((view) => new PostillaView(view, app));
 	return {
-		extension: [commentsState, hiddenMarkupExtension, passageMarks, pendingPassage, plugin],
+		extension: [
+			commentsState,
+			hiddenMarkupExtension,
+			passageMarks,
+			pendingPassage,
+			userEditsExtension(),
+			deletedCommentsNotice(),
+			plugin,
+		],
 		addComment(view) {
 			const { from, to, empty } = view.state.selection.main;
 			if (empty) new Notice("Seleziona il testo da commentare");

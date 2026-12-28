@@ -32,7 +32,7 @@ Postilla, un plugin proprio, con interfaccia e identità nuove. Aggiungere, legg
 ### Commenti sovrapposti e orfani
 
 - **Sovrapposti**: se la selezione tocca, anche solo in parte, un testo già commentato, la creazione è bloccata e un avviso spiega il motivo.
-- **Orfani**: cancellando tutto il testo commentato si cancella anche il commento, risposte comprese. È un'unica operazione, quindi un solo Annulla ripristina entrambi.
+- **Orfani**: cancellando tutto il testo commentato si cancella anche il commento, risposte comprese. È un'unica operazione, quindi un solo Annulla ripristina entrambi. Un avviso lo segnala e contiene il pulsante "Annulla".
 - **Taglia e incolla**: spostare il testo commentato all'interno della nota conserva il commento.
 - **Modifiche esterne**: se la nota è cambiata fuori da Obsidian o mentre Postilla non era attivo, un commento può perdere il collegamento con il suo testo. Alla successiva apertura in modifica, Postilla cerca quel testo: se lo trova una volta ricollega il commento, se non lo trova lo elimina con un avviso che permette di annullare, se non è sicuro non cambia nulla e avvisa.
 

@@ -1,12 +1,11 @@
 import { serializeBody } from "../format/body";
 import { breakTerminator } from "../format/escape";
 import { createId } from "../format/ids";
-import { guardAt } from "../format/leading-markup";
 import { findPieces, parseComments, passageOf } from "../format/parse";
 import type { CommentData, ParsedComment, Reaction, TextRange } from "../format/types";
 import { applyChanges, replaceRange, type Change } from "./changes";
 import { CommentError } from "./errors";
-import { blockEnd } from "./insertion-point";
+import { bodyBelow, markersAround } from "./insertions";
 import { removalOf } from "./removal";
 import { commentableRange } from "./selection";
 
@@ -29,13 +28,8 @@ export function addComment(doc: string, selection: TextRange, message: Message):
 	const text = requireText(message.text);
 	const range = commentableRange(doc, selection);
 	const id = createId(doc);
-	const end = blockEnd(doc, range.to);
 	const body = serializeBody(id, newComment(quoteOf(doc, range), { ...message, text }));
-	const changes = [
-		{ from: range.from, to: range.from, insert: `${guardAt(doc, range.from)}<!--c:${id}-->` },
-		{ from: range.to, to: range.to, insert: `<!--/c:${id}-->` },
-		{ from: end, to: end, insert: `\n${body}` },
-	];
+	const changes = [...markersAround(doc, range, id), bodyBelow(doc, range.to, body)];
 	verifyAdded(doc, changes, id);
 	return changes;
 }

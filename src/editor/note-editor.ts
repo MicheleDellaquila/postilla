@@ -1,3 +1,4 @@
+import type { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { editorInfoField, type Editor } from "obsidian";
 
@@ -5,6 +6,10 @@ import { editorInfoField, type Editor } from "obsidian";
 export function viewsOf(editor: Editor): EditorView[] {
 	const { cm } = editor as Editor & { cm?: EditorView };
 	return cm ? [cm] : [];
+}
+
+export function pathOf(state: EditorState): string {
+	return state.field(editorInfoField, false)?.file?.path ?? "";
 }
 
 /**

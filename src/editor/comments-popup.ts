@@ -1,4 +1,4 @@
-import { Notice } from "obsidian";
+import type { EditorState } from "@codemirror/state";
 import {
 	addReply,
 	deleteEntry,
@@ -13,7 +13,9 @@ import { renderCommentList } from "../ui/comment-list";
 import { Composer } from "../ui/composer";
 import { Popup } from "../ui/popup";
 import { renderThread } from "../ui/thread-view";
+import { commentsState } from "./comments-state";
 import { messageNow } from "./message";
+import { offerUndo } from "./offer-undo";
 import type { OpenPopup, PopupContext, PopupHost } from "./open-popup";
 import { saveChanges } from "./save-changes";
 import { visibleComments } from "./visible-comments";
@@ -184,11 +186,19 @@ export class CommentsPopup implements OpenPopup {
 	}
 
 	private deleteEntry(id: string, index: number): void {
-		const isDeleted = saveChanges(this.context.view, (doc) => deleteEntry(doc, { id, index }));
+		const { view } = this.context;
+		const before = view.state;
+		const isDeleted = saveChanges(view, (doc) => deleteEntry(doc, { id, index }));
 		if (!isDeleted) return;
 		// Drafts point at messages by position, and the positions have changed.
 		this.context.drafts.discardAll(`edit:${id}:`);
-		new Notice(index === 0 ? "Commento eliminato" : "Risposta eliminata");
+		// Deleting the first message deletes the comment, which has a notice of its own.
+		if (index === 0) return;
+		offerUndo(view, {
+			message: "Risposta eliminata",
+			before,
+			isRestored: (state) => messageCount(state, id) >= messageCount(before, id),
+		});
 	}
 
 	/** Not done on opening: on a tablet it would raise the keyboard. */
@@ -203,4 +213,8 @@ export class CommentsPopup implements OpenPopup {
 	destroy(): void {
 		this.popup.destroy();
 	}
+}
+
+function messageCount(state: EditorState, id: string): number {
+	return state.field(commentsState).find((comment) => comment.id === id)?.thread.length ?? 0;
 }

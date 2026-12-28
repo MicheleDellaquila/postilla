@@ -32,16 +32,16 @@ Traduce in requisiti verificabili quanto deciso nell'[intent](intent.md).
 - **RF-11**: toccare l'icona apre il popup. Con più commenti, il popup li elenca nell'ordine del testo.
 - **RF-12**: toccare il testo commentato apre direttamente quel commento.
 - **RF-13**: il popup mostra autore, data, testo, risposte e campo per rispondere.
-- **RF-14**: dal popup si può modificare o eliminare il commento e ogni risposta, risolvere e riaprire. Eliminare il commento iniziale elimina l'intera conversazione.
+- **RF-14**: dal popup si può modificare o eliminare il commento e ogni risposta, risolvere e riaprire. Eliminare il commento iniziale elimina l'intera conversazione. Dopo ogni eliminazione compare un avviso con "Annulla".
 - **RF-15**: il popup si chiude toccando fuori, con Esc o con il pulsante di chiusura. Un testo non inviato resta disponibile finché la nota è aperta.
 - **RF-16**: Invio va a capo. Il pulsante "Invia" oppure Cmd/Ctrl+Invio salva.
 
 ### Cancellazione e commenti orfani
 
 - **RF-17**: eliminare un commento rimuove i due marcatori, il blocco della conversazione e gli eventuali caratteri di servizio aggiunti dal plugin.
-- **RF-18**: cancellare tutto il testo commentato rimuove il commento nella stessa operazione. Un solo Annulla ripristina testo, marcatori e conversazione.
-- **RF-19**: cancellare solo una parte del testo commentato conserva il commento sul testo rimasto.
-- **RF-20**: tagliare e incollare il testo commentato nella stessa nota conserva il commento. Se non viene incollato, il commento resta rimosso. Copiare e incollare non duplica il commento.
+- **RF-18**: cancellare tutto il testo commentato rimuove il commento nella stessa operazione. Un solo Annulla ripristina testo, marcatori e conversazione. Un avviso segnala l'eliminazione e contiene il pulsante "Annulla".
+- **RF-19**: cancellare solo una parte del testo commentato conserva il commento sul testo rimasto. Riscrivere il testo commentato conserva il commento sul testo nuovo.
+- **RF-20**: tagliare e incollare il testo commentato nella stessa nota conserva il commento, da tastiera, dal menu o dalla barra degli strumenti, anche se cambia il tipo di elenco. Il taglio non mostra avvisi. Se non viene incollato, il commento resta rimosso. Copiare e incollare non duplica il commento. Trascinare il testo vale come taglia e incolla. Dove un commento non è ammesso (RF-9) si incolla solo il testo.
 - **RF-21**: se modifichi la nota al di fuori di Obsidian o mentre Postilla non era attivo (hai chiuso obsidian), un commento può perdere il collegamento con il suo testo. Quando la nota si apre in modifica, Postilla cerca quel testo, di cui conserva una copia in `quote`:
   - **lo trova una volta**: ricollega il commento;
   - **non lo trova**: elimina il commento e mostra un avviso con "Annulla";

@@ -2,7 +2,7 @@
 
 Plugin per Obsidian: commenti accanto al testo, da leggere e a cui rispondere senza lasciare la nota.
 
-**Stato: in sviluppo.** I commenti si creano, si leggono, si modificano, si risolvono e si eliminano dal popup. Cancellare, tagliare o unire righe vicino a un commento può ancora rovinarlo.
+**Stato: in sviluppo.** I commenti si creano, si leggono, si modificano, si risolvono e si eliminano dal popup. Seguono il testo quando lo si cancella, si taglia, si trascina o si riscrive. I commenti che perdono il testo fuori da Obsidian non sono ancora gestiti.
 
 ## Sviluppo
 

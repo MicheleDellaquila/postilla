@@ -1,5 +1,6 @@
 import { MARKER_GUARD } from "../format/leading-markup";
 import { lineAt } from "../format/lines";
+import { byPosition } from "../format/ranges";
 import type { ParsedComment, TextRange } from "../format/types";
 
 /** Everything the plugin wrote around the text, in document order. */
@@ -10,7 +11,7 @@ export function hiddenRanges(doc: string, comments: ParsedComment[]): TextRange[
 			...comment.closes.map((close) => withGuard(doc, close)),
 			...hiddenBodies(doc, comment),
 		])
-		.sort((a, b) => a.from - b.from);
+		.sort(byPosition);
 }
 
 export function hiddenBodies(doc: string, comment: ParsedComment): TextRange[] {
@@ -20,6 +21,14 @@ export function hiddenBodies(doc: string, comment: ParsedComment): TextRange[] {
 function withGuard(doc: string, marker: TextRange): TextRange {
 	const guarded = doc.charAt(marker.from - 1) === MARKER_GUARD;
 	return guarded ? { from: marker.from - 1, to: marker.to } : marker;
+}
+
+/** Conversations below the text, each with the line break before it. */
+export function bodiesBelowText(doc: string, comments: ParsedComment[]): TextRange[] {
+	return comments
+		.flatMap((comment) => hiddenBodies(doc, comment))
+		.filter((body) => doc.charAt(body.from) === "\n")
+		.sort(byPosition);
 }
 
 /** A block alone on its lines takes one line break with it, or leaves a blank line. */

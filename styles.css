@@ -267,7 +267,13 @@ button.postilla-add-button {
 	padding-inline-end: var(--postilla-missing-margin);
 }
 
+.postilla-undo-notice {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-3);
+}
+
 .notice button.postilla-undo-button {
+	flex-shrink: 0;
 	min-height: 44px;
-	margin-inline-start: var(--size-4-3);
 }

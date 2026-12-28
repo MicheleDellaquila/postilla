@@ -42,10 +42,10 @@ Traduce in requisiti verificabili quanto deciso nell'[intent](intent.md).
 - **RF-18**: cancellare tutto il testo commentato rimuove il commento nella stessa operazione. Un solo Annulla ripristina testo, marcatori e conversazione. Un avviso segnala l'eliminazione e contiene il pulsante "Annulla".
 - **RF-19**: cancellare solo una parte del testo commentato conserva il commento sul testo rimasto. Riscrivere il testo commentato conserva il commento sul testo nuovo.
 - **RF-20**: tagliare e incollare il testo commentato nella stessa nota conserva il commento, da tastiera, dal menu o dalla barra degli strumenti, anche se cambia il tipo di elenco. Il taglio non mostra avvisi. Se non viene incollato, il commento resta rimosso. Copiare e incollare non duplica il commento. Trascinare il testo vale come taglia e incolla. Dove un commento non è ammesso (RF-9) si incolla solo il testo.
-- **RF-21**: se modifichi la nota al di fuori di Obsidian o mentre Postilla non era attivo (hai chiuso obsidian), un commento può perdere il collegamento con il suo testo. Quando la nota si apre in modifica, Postilla cerca quel testo, di cui conserva una copia in `quote`:
+- **RF-21**: se modifichi la nota al di fuori di Obsidian o mentre Postilla non era attivo (hai chiuso obsidian), un commento può perdere il collegamento con il suo testo. Quando la nota si apre in modifica, Postilla cerca quel testo, di cui conserva una copia in `quote`, aggiornata quando riscrivi il testo commentato:
   - **lo trova una volta**: ricollega il commento;
-  - **non lo trova**: elimina il commento e mostra un avviso con "Annulla";
-  - **non è sicuro**, perché il testo compare più volte o la copia manca: non cambia nulla e avvisa.
+  - **non lo trova**: elimina il commento e mostra un avviso con "Annulla", che resta finché non lo tocchi;
+  - **non è sicuro**, perché il testo compare più volte, è cambiato solo in maiuscole, punteggiatura o formattazione, è già commentato, o la copia manca: non cambia nulla e avvisa. Vale anche quando i commenti da cercare sono più di 25 o la nota ne ha più di 250, per non cancellare in massa.
 
 ### Compatibilità
 

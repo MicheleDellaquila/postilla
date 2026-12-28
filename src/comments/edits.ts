@@ -2,6 +2,7 @@ import { serializeBody } from "../format/body";
 import { breakTerminator } from "../format/escape";
 import { createId } from "../format/ids";
 import { findPieces, parseComments, passageOf } from "../format/parse";
+import { byPosition } from "../format/ranges";
 import type { CommentData, ParsedComment, Reaction, TextRange } from "../format/types";
 import { applyChanges, replaceRange, type Change } from "./changes";
 import { CommentError } from "./errors";
@@ -146,6 +147,19 @@ function requireComment(doc: string, id: string): ParsedComment {
 	const comment = parseComments(doc).find((candidate) => candidate.id === id);
 	if (!comment) throw new CommentError("Questo commento non esiste più");
 	return comment;
+}
+
+/** Keeps the copy of the text true, or a lost link could not be found again. */
+export function refreshQuotes(doc: string, ids: Set<string>): Change[] {
+	return parseComments(doc)
+		.filter((comment) => ids.has(comment.id) && isLinked(comment))
+		.flatMap((comment) => {
+			const [body = { from: 0, to: 0 }] = comment.bodies;
+			const quote = quoteOf(doc, passageOf(comment));
+			if (quote === "" || quote === comment.quote) return [];
+			return replaceRange(doc, body, serializeBody(comment.id, { ...comment, quote }));
+		})
+		.sort(byPosition);
 }
 
 export function deleteComment(doc: string, id: string): Change[] {

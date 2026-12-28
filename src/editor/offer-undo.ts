@@ -2,19 +2,18 @@ import { undo, undoDepth } from "@codemirror/commands";
 import type { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { Notice } from "obsidian";
-import { showUndoNotice } from "../ui/undo-notice";
+import { showUndoNotice, type UndoNotice } from "../ui/undo-notice";
 import { pathOf } from "./note-editor";
 
 /** Something just deleted that the user may want back. */
-export interface Deletion {
-	message: string;
+export interface Deletion extends UndoNotice {
 	/** The note before the deletion. */
 	before: EditorState;
 	isRestored: (state: EditorState) => boolean;
 }
 
 export function offerUndo(view: EditorView, deletion: Deletion): void {
-	showUndoNotice(deletion.message, () => {
+	showUndoNotice(deletion, () => {
 		if (isSameNote(view, deletion)) undoDeletion(view, deletion);
 		if (deletion.isRestored(view.state)) return;
 		new Notice("Non posso annullare: la nota non è più aperta in modifica");

@@ -1,6 +1,7 @@
 import type { Extension, Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { commentsState } from "./comments-state";
+import { BRIEF } from "../ui/undo-notice";
+import { commentsState, hasComments } from "./comments-state";
 import { offerUndo } from "./offer-undo";
 
 /** Tells when comments are deleted, also with their text, and offers them back. */
@@ -12,10 +13,8 @@ export function deletedCommentsNotice(): Extension {
 			offerUndo(view, {
 				message: ids.length === 1 ? "Commento eliminato" : `${ids.length} commenti eliminati`,
 				before: transaction.startState,
-				isRestored: (state) => {
-					const present = new Set(state.field(commentsState).map(({ id }) => id));
-					return ids.every((id) => present.has(id));
-				},
+				isRestored: hasComments(ids),
+				duration: BRIEF,
 			});
 		}
 	});

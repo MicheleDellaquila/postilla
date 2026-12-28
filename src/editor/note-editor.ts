@@ -1,6 +1,6 @@
 import type { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import { editorInfoField, type Editor } from "obsidian";
+import { editorInfoField, MarkdownView, type Editor } from "obsidian";
 
 /** Obsidian exposes the CodeMirror view on its editor, but not in the public types. */
 export function viewsOf(editor: Editor): EditorView[] {
@@ -19,4 +19,10 @@ export function pathOf(state: EditorState): string {
 export function isTableCell(view: EditorView): boolean {
 	const editor = view.state.field(editorInfoField, false)?.editor;
 	return editor !== undefined && !viewsOf(editor).includes(view);
+}
+
+/** Only for a note in its own tab: not for a cell, a canvas card or a preview. */
+export function isNoteInEditMode(view: EditorView): boolean {
+	const note = view.state.field(editorInfoField, false);
+	return note instanceof MarkdownView && note.getMode() === "source" && !isTableCell(view);
 }

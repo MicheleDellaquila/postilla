@@ -8,5 +8,8 @@ export default [
 		languageOptions: {
 			parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
 		},
+		rules: {
+			"obsidianmd/ui/sentence-case": ["warn", { brands: ["Document Comments", "Postilla"] }],
+		},
 	},
 ];

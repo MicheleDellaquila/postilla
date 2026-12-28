@@ -4,9 +4,11 @@ import { Notice, type App } from "obsidian";
 import { commentsState } from "./comments-state";
 import { deletedCommentsNotice } from "./deleted-comments";
 import { hiddenMarkupExtension } from "./hidden-markup";
+import { orphanCheck } from "./orphan-check";
 import { passageMarks } from "./passage-marks";
 import { pendingPassage } from "./pending-passage";
 import { PostillaView } from "./postilla-view";
+import { quoteRefresh } from "./quote-refresh";
 import { userEditsExtension } from "./user-edits";
 
 export interface PostillaEditor {
@@ -25,6 +27,8 @@ export function createPostillaEditor(app: App): PostillaEditor {
 			pendingPassage,
 			userEditsExtension(),
 			deletedCommentsNotice(),
+			quoteRefresh,
+			orphanCheck(app),
 			plugin,
 		],
 		addComment(view) {

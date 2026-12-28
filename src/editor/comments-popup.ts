@@ -13,6 +13,7 @@ import { renderCommentList } from "../ui/comment-list";
 import { Composer } from "../ui/composer";
 import { Popup } from "../ui/popup";
 import { renderThread } from "../ui/thread-view";
+import { BRIEF } from "../ui/undo-notice";
 import { commentsState } from "./comments-state";
 import { messageNow } from "./message";
 import { offerUndo } from "./offer-undo";
@@ -198,6 +199,7 @@ export class CommentsPopup implements OpenPopup {
 			message: "Risposta eliminata",
 			before,
 			isRestored: (state) => messageCount(state, id) >= messageCount(before, id),
+			duration: BRIEF,
 		});
 	}
 

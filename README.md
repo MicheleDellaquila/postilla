@@ -2,7 +2,7 @@
 
 Plugin per Obsidian: commenti accanto al testo, da leggere e a cui rispondere senza lasciare la nota.
 
-**Stato: in sviluppo.** I commenti si creano, si leggono, si modificano, si risolvono e si eliminano dal popup. Seguono il testo quando lo si cancella, si taglia, si trascina o si riscrive. I commenti che perdono il testo fuori da Obsidian non sono ancora gestiti.
+**Stato: in sviluppo.** I commenti si creano, si leggono, si modificano, si risolvono e si eliminano dal popup. Seguono il testo quando lo si cancella, si taglia, si trascina o si riscrive. Se lo perdono fuori da Obsidian, Postilla lo cerca quando apri la nota in modifica: lo ricollega, elimina il commento con un avviso per annullare, oppure avvisa e non cambia nulla.
 
 ## Sviluppo
 
